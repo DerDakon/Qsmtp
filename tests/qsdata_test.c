@@ -487,7 +487,7 @@ check_queueheader(void)
 	if (err != 0)
 		return err;
 
-	for (int idx = 0; idx < 16; idx++) {
+	for (int idx = 0; idx < 17; idx++) {
 		const char *expect;
 		const char *testname;
 		int chunked = 0;
@@ -637,6 +637,15 @@ check_queueheader(void)
 			chunked = 1;
 			expect = "Received: from unknown ([192.0.2.42])\n"
 					"\tby testcase.example.net (" VERSIONSTRING ") with (chunked " DUMMY_CIPHER_STRING " encrypted) ESMTPS\n"
+					"\tfor <test@example.com>; Wed, 11 Apr 2012 18:32:17 +0200\n";
+			break;
+		case 16:
+			testname = "HELO + auth";
+			relayclient = 1;
+			xmitstat.authname.s = "authuser";
+			xmitstat.helostr.s = "sender";
+			expect = "Received: from unknown ([192.0.2.42] HELO sender) (auth=authuser)\n"
+					"\tby testcase.example.net (" VERSIONSTRING ") with ESMTPA\n"
 					"\tfor <test@example.com>; Wed, 11 Apr 2012 18:32:17 +0200\n";
 			break;
 		}
