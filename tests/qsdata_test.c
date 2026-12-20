@@ -668,13 +668,6 @@ check_queueheader(void)
 
 	struct recip *l = TAILQ_FIRST(&head);
 
-	TAILQ_REMOVE(&head, TAILQ_FIRST(&head), entries);
-	free(l->to.s);
-	free(l);
-	thisrecip = NULL;
-	if (!TAILQ_EMPTY(&head))
-		abort();
-
 	/* pass invalid fd in, this should cause the write() to fail */
 	close(queuefd_data);
 	queuefd_data = -1;
@@ -692,6 +685,13 @@ check_queueheader(void)
 				errno);
 		err = 9;
 	}
+
+	TAILQ_REMOVE(&head, TAILQ_FIRST(&head), entries);
+	free(l->to.s);
+	free(l);
+	thisrecip = NULL;
+	if (!TAILQ_EMPTY(&head))
+		abort();
 
 	return err;
 }
