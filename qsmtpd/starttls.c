@@ -307,7 +307,7 @@ tls_init()
 	SSL_set_verify(myssl, SSL_VERIFY_NONE, NULL);
 
 	/* this will also check whether public and private keys match */
-	if (!SSL_use_RSAPrivateKey_file(myssl, keyfilename, SSL_FILETYPE_PEM)) {
+	if (!SSL_use_PrivateKey_file(myssl, keyfilename, SSL_FILETYPE_PEM)) {
 		ssl_free(myssl);
 		free(saciphers.s);
 		return tls_err("no valid RSA private key");
