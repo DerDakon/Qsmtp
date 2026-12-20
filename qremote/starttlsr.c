@@ -88,7 +88,7 @@ tls_init(const struct daneinfo *tlsa_info, int tlsa_cnt)
 
 	/* let the other side complain if it needs a cert and we don't have one */
 	if (SSL_CTX_use_certificate_chain_file(ctx, clientcertname) == 1)
-		SSL_CTX_use_RSAPrivateKey_file(ctx, clientkeyname, SSL_FILETYPE_PEM);
+		SSL_CTX_use_PrivateKey_file(ctx, clientkeyname, SSL_FILETYPE_PEM);
 
 	int tlsa_usable = 0;
 	SSL_CTX_set_post_handshake_auth(ctx, 1);
