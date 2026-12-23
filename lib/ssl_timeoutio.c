@@ -29,7 +29,7 @@
  * This function never returns 0.
  */
 static int __attribute__ ((nonnull (1)))
-ssl_timeoutio(int (*func)(), SSL *s, time_t t, char *buf, const int len)
+ssl_timeoutio(int (*func)(SSL *, void *, int), SSL *s, time_t t, char *buf, const int len)
 {
 	int n = 0;
 	const time_t end = t + time(NULL);
@@ -49,7 +49,7 @@ ssl_timeoutio(int (*func)(), SSL *s, time_t t, char *buf, const int len)
 
 	do {
 		errno = 0;
-		int r = buf ? func(s, buf, len) : func(s);
+		int r = func(s, buf, len);
 
 		if (r > 0)
 			return r;
@@ -95,6 +95,12 @@ ssl_timeoutio(int (*func)(), SSL *s, time_t t, char *buf, const int len)
 	return -errno;
 }
 
+static int
+SSL_accept_wrapper(SSL *s, void *buf __attribute__ ((unused)), const int len __attribute__ ((unused)))
+{
+	return SSL_accept(s);
+}
+
 /**
  * @brief accept the request for SSL
  * @param t timeout in seconds
@@ -111,7 +117,7 @@ ssl_timeoutaccept(SSL *s, time_t t)
 	/* if connection is established, keep NDELAY */
 	if (ndelay_on(ssl_rfd) == -1 || ndelay_on(ssl_wfd) == -1)
 		return -errno;
-	int r = ssl_timeoutio(SSL_accept, s, t, NULL, 0);
+	int r = ssl_timeoutio(SSL_accept_wrapper, s, t, NULL, 0);
 
 	if (r < 0) {
 		ndelay_off(ssl_rfd);
@@ -120,6 +126,12 @@ ssl_timeoutaccept(SSL *s, time_t t)
 	} else {
 		return 0;
 	}
+}
+
+static int
+SSL_connect_wrapper(SSL *s, void *buf __attribute__ ((unused)), const int len __attribute__ ((unused)))
+{
+	return SSL_connect(s);
 }
 
 /**
@@ -138,7 +150,7 @@ ssl_timeoutconn(SSL *s, time_t t)
 	/* if connection is established, keep NDELAY */
 	if ( (ndelay_on(ssl_rfd) == -1) || (ndelay_on(ssl_wfd) == -1) )
 		return -errno;
-	int r = ssl_timeoutio(SSL_connect, s, t, NULL, 0);
+	int r = ssl_timeoutio(SSL_connect_wrapper, s, t, NULL, 0);
 
 	if (r < 0) {
 		/* keep nonblocking, the socket is closed anyway */
@@ -146,6 +158,12 @@ ssl_timeoutconn(SSL *s, time_t t)
 	} else {
 		return 0;
 	}
+}
+
+static int
+SSL_do_handshake_wrapper(SSL *s, void *buf __attribute__ ((unused)), const int len __attribute__ ((unused)))
+{
+	return SSL_do_handshake(s);
 }
 
 /**
@@ -172,7 +190,7 @@ ssl_timeoutrehandshake(SSL *s, time_t t)
 		if (r <= 0)
 			return -EPROTO;
 	}
-	r = ssl_timeoutio(SSL_do_handshake, s, t, NULL, 0);
+	r = ssl_timeoutio(SSL_do_handshake_wrapper, s, t, NULL, 0);
 	if (r < 0)
 		return r;
 
@@ -183,12 +201,20 @@ ssl_timeoutrehandshake(SSL *s, time_t t)
 
 	/* this is for the server only */
 	SSL_set_accept_state(s);
-	return ssl_timeoutio(SSL_do_handshake, s, t, NULL, 0);
+	return ssl_timeoutio(SSL_do_handshake_wrapper, s, t, NULL, 0);
 }
 
 int ssl_timeoutread(SSL *s, time_t t, char *buf, const int len)
 {
 	return ssl_timeoutio(SSL_read, s, t, buf, len);
+}
+
+/* only needed to pass a compatible function pointer because the second argument
+ * of SSL_write() is const. */
+static int
+SSL_write_wrapper(SSL *s, void *buf, const int len)
+{
+	return SSL_write(s, buf, len);
 }
 
 /**
@@ -204,5 +230,5 @@ ssl_timeoutwrite(SSL *s, time_t t, const char *buf, const int len)
 {
 	/* SSL_write takes a const char* as second argument so
 	 * we do not need to worry here, just shut up the compiler */
-	return ssl_timeoutio(SSL_write, s, t, (char *)buf, len);
+	return ssl_timeoutio(SSL_write_wrapper, s, t, (char *)buf, len);
 }
