@@ -249,11 +249,11 @@ dns_packet_skipname(const char *buf, unsigned int len, unsigned int pos)
 }
 
 int
-dns_resolve(const char *q, const char *type)
+dns_resolve(const char *q, const char qtype[2])
 {
-	assert(type != 0);
-	assert(type[0] == 0);
-	assert(type[1] == 52);
+	assert(qtype != NULL);
+	assert(qtype[0] == 0);
+	assert(qtype[1] == 52);
 	assert(q == *passed_q);
 
 	if (dns_resolve_tx.packetlen == 0) {
