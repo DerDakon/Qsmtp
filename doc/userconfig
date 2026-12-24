@@ -19,10 +19,14 @@ There are 4 basic types of files:
 	   must be '.' or '@' so "aol.com" would reject "foo@aol.com" and "foo@bar.aol.com" but not "foo@no-aol.com"
 	4) beginning with '.' and no '@': block everything ending with string, so ".aol.com" would block every subdomain
 	   of aol.com, but not aol.com itself
+	5) a line containing exactly the string "!inherit" without the quotes. If a more limited config file does not match,
+	   then the next global file will be checked, i.e. if user config does not match and contains "!inherit", then the
+	   domain config will be checked for matches as well.
 -domain files
-	These files can contain 2 types of entries (which will look a bit familar *g*):
+	These files can contain 3 types of entries (which will look a bit familar *g*):
 	1) see #3 above
 	2) see #4 above
+	3) see #5 above
 -blocklist files
 	Every entry in this type of file is the name of one blocklist, not beginning with a '.'. These files are used
 	for various blocklists, e.g. an entry of "dsn.rfc-ignorant.org" in "namebl" would lead to a query of
