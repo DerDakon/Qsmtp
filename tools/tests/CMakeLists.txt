@@ -7,7 +7,7 @@ macro(iptest testname pass_expr)
 	set_tests_properties(addipbl_${testname} PROPERTIES PASS_REGULAR_EXPRESSION "${pass_expr}")
 endmacro()
 
-macro(dumpipbltest testname pass_expr)
+function(dumpipbltest testname pass_expr)
 	add_test(NAME dumpipbl_${testname}
 			COMMAND dumpipbl -4 "${CMAKE_CURRENT_BINARY_DIR}/testout_${testname}")
 	add_test(NAME addipbl_cleanup_${testname}
@@ -19,7 +19,7 @@ macro(dumpipbltest testname pass_expr)
 			FIXTURES_REQUIRED ipbl_${testname})
 
 	set_tests_properties(dumpipbl_${testname} PROPERTIES PASS_REGULAR_EXPRESSION "^${pass_expr}\n$")
-endmacro()
+endfunction()
 
 iptest(localIP "00000 300 250 021 030 040" "192.168.17.24")
 iptest(localNet "00000 300 250 021 030 036" "192.168.17.24/30")
@@ -37,6 +37,6 @@ iptest(invalid4m_1 "invalid mask found in argument '192.168.17.24', ignoring" "1
 iptest(invalid4m_2 "mask not in valid range in argument '192.168.17.24', ignoring" "192.168.17.24/33")
 iptest(invalid6m_1 "mask not in valid range in argument '::1', ignoring" "::1/4")
 
-dumpipbltest(localIP "192\\\\.168\\\\.17\\\\.24/32")
-dumpipbltest(localNet "192\\\\.168\\\\.17\\\\.24/30")
-dumpipbltest(2localIPs "192\\\\.168\\\\.17\\\\.24/32\n192\\\\.168\\\\.24\\\\.17/32")
+dumpipbltest(localIP "192\\.168\\.17\\.24/32")
+dumpipbltest(localNet "192\\.168\\.17\\.24/30")
+dumpipbltest(2localIPs "192\\.168\\.17\\.24/32\n192\\.168\\.24\\.17/32")
